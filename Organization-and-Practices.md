@@ -80,3 +80,89 @@ https://github.com/civic-app/civic-app/blob/a19c303cb73a25ff71e431f938f643a528ea
 
 ### Api
 - We try to isolate api interactions to their own modules in order to encapsulate the logic of mapping data to the shape the app wants, and the knowledge of where the data is coming from.  This should make it easier to switch data sources
+
+## How does data get to the view?
+ex: Candidate detail view needs survey questions to show the in the match tab
+#### 1. A container or view component dispatches an action
+```
+    componentDidMount() {
+      this.props.loadSurvey();
+    }
+```
+https://github.com/civic-app/civic-app/blob/a19c303cb73a25ff71e431f938f643a528ead288/src/screens/CandidateDetail/index.js#L59
+  - The action creator is owned by the reducer, which attaches a specific action type to the action:
+```
+export const loadSurvey = () => ({
+  type: MatchActionType.SurveyRequest,
+});
+```
+https://github.com/civic-app/civic-app/blob/a19c303cb73a25ff71e431f938f643a528ead288/src/match/redux.js#L23-L25
+#### 2. A 'watcher' saga listens for that action type, and triggers a 'worker' saga.
+```
+const matchSaga = function* () {
+  yield takeEvery(MatchActionType.SurveyRequest, loadSurveyQuestions);
+};
+```
+https://github.com/civic-app/civic-app/blob/a19c303cb73a25ff71e431f938f643a528ead288/src/match/sagas.js#L14-L16
+#### 3. The worker saga calls an api method to fetch and transform the data, and dispatches a 'success' action with the data as a payload
+```
+    const surveyQuestions = yield call(fetchSurveyQuestions);
+    yield put(loadSurveySuccess(surveyQuestions));
+```
+https://github.com/civic-app/civic-app/blob/a19c303cb73a25ff71e431f938f643a528ead288/src/match/sagas.js#L7-L8
+#### 4. A reducer listens to the success action, and populates its state with the data
+```
+    case MatchActionType.SurveyRequestSuccess:
+      return {
+        ...state,
+        ...action.payload
+```
+https://github.com/civic-app/civic-app/blob/a19c303cb73a25ff71e431f938f643a528ead288/src/match/redux.js#L36-L39
+#### 6. The container component gets data from the reducer using a selector in its mapStateToProps method
+```
+  connect(
+    (state, ownProps) => ({
+      summary: getCandidateSummary(state, ownProps.candidateId),
+      tabBar: getTabBarProps(state, ownProps.candidateId),
+    }),
+```
+https://github.com/civic-app/civic-app/blob/a19c303cb73a25ff71e431f938f643a528ead288/src/screens/CandidateDetail/index.js#L50-L54
+  - The selector is owned by the viewSelectors module and does more complex transformations:
+```const getMatchTabProps = (state, candidateId) => {
+  const userPositions = getUserPositions(state);
+  const candidatePositions = getPositionsForCandidate(state, candidateId);
+  const surveyQuestions = getSurveyQuestions(state);
+
+
+  const issueMatchData = (candidatePositions && userPositions && surveyQuestions) ?
+    Object.keys(userPositions).map(
+      questionId => {
+        const userResponse = getPositionResponse(questionId, userPositions);
+        const candidateResponse = getPositionResponse(questionId, candidatePositions);
+        // TODO: how to handle neutral user
+        const agreesWithUser = isAgreement(userResponse, candidateResponse) || isUserNeutral(userResponse);
+        return {
+          id: questionId,
+          type: surveyQuestions[questionId] && surveyQuestions[questionId].type || 'other',
+          body: candidatePositions[questionId].explanation,
+          agreesWithUser: agreesWithUser
+        }
+      }
+    ) : [];
+
+
+  return {
+    matchPercent: getMatchPercent(state, candidateId),
+    issueMatchData,
+  };
+};
+```
+https://github.com/civic-app/civic-app/blob/a19c303cb73a25ff71e431f938f643a528ead288/src/screens/CandidateDetail/viewSelectors.js#L32-L57
+#### 7. The view component renders the data
+```
+      <MatchCard matchPercent={props.matchPercent} />
+      {props.issueMatchData.map(({ id, ...rest }) => (
+        <IssueCard key={id} {...rest} />
+      ))}
+```
+https://github.com/civic-app/civic-app/blob/a19c303cb73a25ff71e431f938f643a528ead288/src/screens/CandidateDetail/TabBar/MatchTab.js#L38-L41
