@@ -1,4 +1,9 @@
-Useful Resources:
+## Better understand how the code works and how it is organized
+- [Resources](#useful-resources)
+- [Parts of the app](#organization)
+- [Data flow in the app](#how-does-data-get-to-the-view)
+
+## #Useful Resources:
 - React
 - [React Native](https://facebook.github.io/react-native/docs/tutorial.html)
 - [Redux: [github page](https://github.com/reduxjs/redux), which includes resources
@@ -6,7 +11,8 @@ Useful Resources:
 - Blog that describes a lot of the same organizational practices: https://jaysoo.ca/2016/02/28/organizing-redux-application/
 - [Javascript resources](https://docs.google.com/document/d/1P7sIZPMt4qun6JMG7BMZOyzPNwpqkUD2zXnJHACepGw/edit)
 
-### Organization: Where does a file live?
+## #Organization 
+### Where does a file live?
 - Overall, we adhere to the idea of organizing by feature rather than file type, with the idea that you are more likely to be using and changing files together in the same a feature ([good explanation](https://jaysoo.ca/2016/02/28/organizing-redux-application/#rule-1-organize-by-feature)), so the default, is that files around a screen go in src/screens/<YourScreen>
 - However, some modules are more cross-cutting concerns, and used across multiple features, like favorites, or are outside interactions that should be isolated, like firebase.  These live in their own modules outside screens, and can be imported into other screens and modules.  Let's call these theme modules.
 
@@ -81,7 +87,7 @@ https://github.com/civic-app/civic-app/blob/a19c303cb73a25ff71e431f938f643a528ea
 ### Api
 - We try to isolate api interactions to their own modules in order to encapsulate the logic of mapping data to the shape the app wants, and the knowledge of where the data is coming from.  This should make it easier to switch data sources
 
-## How does data get to the view?
+## #How does data get to the view?
 ex: Candidate detail view needs survey questions to show the in the match tab
 #### 1. A container or view component dispatches an action
 ```
