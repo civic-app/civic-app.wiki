@@ -14,6 +14,56 @@ Useful Resources:
 #### Redux
 - Essentially a redux module should provide a public api for interacting with that reducer (action creators and selectors exported as functions), to encapsulate the actual internal implementation of the reducer.
 - The redux module should export selectors for accessing the data in it.  These may be used in a container's mapStateToProps, or viewSelectors modules, if the component state requires more complex transformations.
-  - ex: the match reducer exports simple selectors: https://github.com/civic-app/civic-app/blob/a19c303cb73a25ff71e431f938f643a528ead288/src/match/redux.js#L9-L11, which are used in a container, and a more complex view selector: https://github.com/civic-app/civic-app/blob/a19c303cb73a25ff71e431f938f643a528ead288/src/screens/CandidateDetail/viewSelectors.js#L32-L57
+  - ex: the match reducer exports simple selectors: 
+```
+export const getSurveyQuestions = (state) => (
+  state[MATCH_NAMESPACE][SURVEY_NAMESPACE]
+);
+```
+https://github.com/civic-app/civic-app/blob/a19c303cb73a25ff71e431f938f643a528ead288/src/match/redux.js#L9-L11, which are used in a container,
+```
+function mapStateToProps(state){
+  return {
+    questionResponses : getQuestionResponses(state),
+    index : getIndex(state),
+    totalNumQuestions: getTotalNumQuestions(state),
+    surveyQuestions: getSurveyQuestions(state),
+    questionKeys: getQuestionKeys(state),
+    databaseArgs: getDatabaseArgs(state)
+  }
+}
+```
+https://github.com/civic-app/civic-app/blob/a19c303cb73a25ff71e431f938f643a528ead288/src/screens/Survey/redux/containers/Container_Question.js#L21-L30
+and a more complex view selector: 
+```
+const getMatchTabProps = (state, candidateId) => {
+  const userPositions = getUserPositions(state);
+  const candidatePositions = getPositionsForCandidate(state, candidateId);
+  const surveyQuestions = getSurveyQuestions(state);
+
+  const issueMatchData = (candidatePositions && userPositions && surveyQuestions) ?
+    Object.keys(userPositions).map(
+      questionId => {
+        const userResponse = getPositionResponse(questionId, userPositions);
+        const candidateResponse = getPositionResponse(questionId, candidatePositions);
+        // TODO: how to handle neutral user
+        const agreesWithUser = isAgreement(userResponse, candidateResponse) || isUserNeutral(userResponse);
+        return {
+          id: questionId,
+          type: surveyQuestions[questionId] && surveyQuestions[questionId].type || 'other',
+          body: candidatePositions[questionId].explanation,
+          agreesWithUser: agreesWithUser
+        }
+      }
+    ) : [];
+
+
+  return {
+    matchPercent: getMatchPercent(state, candidateId),
+    issueMatchData,
+  };
+};
+```
+https://github.com/civic-app/civic-app/blob/a19c303cb73a25ff71e431f938f643a528ead288/src/screens/CandidateDetail/viewSelectors.js#L32-L57
 
 - We largely follow the [ducks pattern](https://medium.com/@scbarrus/the-ducks-file-structure-for-redux-d63c41b7035c), which means that action creators, selectors and reducers are all co-located in the redux module
