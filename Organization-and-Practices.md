@@ -6,7 +6,7 @@
 ## #Useful Resources:
 - React
 - [React Native](https://facebook.github.io/react-native/docs/tutorial.html)
-- [Redux: [github page](https://github.com/reduxjs/redux), which includes resources
+- Redux: [github page](https://github.com/reduxjs/redux), which includes resources
 - [Sagas](https://redux-saga.js.org/docs/introduction/BeginnerTutorial.html)
 - Blog that describes a lot of the same organizational practices: https://jaysoo.ca/2016/02/28/organizing-redux-application/
 - [Javascript resources](https://docs.google.com/document/d/1P7sIZPMt4qun6JMG7BMZOyzPNwpqkUD2zXnJHACepGw/edit)
