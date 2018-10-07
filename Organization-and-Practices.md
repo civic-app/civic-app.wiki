@@ -88,6 +88,8 @@ https://github.com/civic-app/civic-app/blob/a19c303cb73a25ff71e431f938f643a528ea
 - We try to isolate api interactions to their own modules in order to encapsulate the logic of mapping data to the shape the app wants, and the knowledge of where the data is coming from.  This should make it easier to switch data sources
 
 ## #How does data get to the view?
+![Flow Control](https://imgur.com/dlfwJgr.png)
+
 ex: Candidate detail view needs survey questions to show the in the match tab
 #### 1. A container or view component dispatches an action
 ```
@@ -172,5 +174,3 @@ https://github.com/civic-app/civic-app/blob/a19c303cb73a25ff71e431f938f643a528ea
       ))}
 ```
 https://github.com/civic-app/civic-app/blob/a19c303cb73a25ff71e431f938f643a528ead288/src/screens/CandidateDetail/TabBar/MatchTab.js#L38-L41
-## Data Flow Visualized
-![Flow Control](https://imgur.com/dlfwJgr.png)
