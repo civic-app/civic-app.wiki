@@ -172,3 +172,5 @@ https://github.com/civic-app/civic-app/blob/a19c303cb73a25ff71e431f938f643a528ea
       ))}
 ```
 https://github.com/civic-app/civic-app/blob/a19c303cb73a25ff71e431f938f643a528ead288/src/screens/CandidateDetail/TabBar/MatchTab.js#L38-L41
+## Data Flow Visualized
+![Flow Control](https://imgur.com/dlfwJgr.png)
